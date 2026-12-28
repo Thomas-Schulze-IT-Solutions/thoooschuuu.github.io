@@ -1,5 +1,15 @@
 // @ts-check
+const path = require('path');
 const { defineConfig, devices } = require('@playwright/test');
+
+/**
+ * Every checkout gets its own port, derived from its path. With one fixed port,
+ * a server left running by another git worktree would be reused and the tests
+ * would silently check that worktree's files. Override with TEST_PORT.
+ */
+const siteRoot = path.resolve(__dirname, '..');
+const offset = [...siteRoot].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 900, 0);
+const port = Number(process.env.TEST_PORT) || 21000 + offset;
 
 /**
  * Playwright configuration for the Thomas Schulze IT Solutions static site tests.
@@ -19,7 +29,7 @@ module.exports = defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'line',
 
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: `http://localhost:${port}`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -38,9 +48,9 @@ module.exports = defineConfig({
 
   /* Serve the static site from the repository root (parent of this tests/ dir). */
   webServer: {
-    command: 'python3 -m http.server 3000',
-    cwd: '..',
-    port: 3000,
+    command: `python3 -m http.server ${port}`,
+    cwd: siteRoot,
+    port,
     reuseExistingServer: !process.env.CI,
     stdout: 'ignore',
     stderr: 'ignore',
