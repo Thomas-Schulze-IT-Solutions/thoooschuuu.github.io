@@ -26,6 +26,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Check nav/footer sync across HTML pages
+        run: bash scripts/check-html-sync.sh
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:

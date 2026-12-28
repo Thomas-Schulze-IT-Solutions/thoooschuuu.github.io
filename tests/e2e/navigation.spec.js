@@ -436,7 +436,8 @@ test.describe('SEO crawl files', () => {
     const body = await response.text();
     expect(body).toContain('Disallow: /tests/');
     expect(body).toContain('Disallow: /scripts/');
-    expect(body).toContain('Disallow: /CLAUDE.md');
+    // Prefix rule: also covers /CLAUDE and /CLAUDE.html, which GitHub Pages renders from CLAUDE.md
+    expect(body).toMatch(/^Disallow: \/CLAUDE$/m);
   });
 
   test('robots.txt references the sitemap URL', async ({ request }) => {

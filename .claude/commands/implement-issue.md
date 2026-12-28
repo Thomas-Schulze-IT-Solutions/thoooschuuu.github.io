@@ -1,3 +1,9 @@
+---
+description: Plan a GitHub issue, implement it in atomic commits and open a pull request.
+argument-hint: "[issue-number]"
+disable-model-invocation: true
+---
+
 # Implement a GitHub Issue
 
 Plan an issue with an expensive model, then implement the plan with a cheaper model, commit atomically, and open a PR when done.
@@ -68,8 +74,9 @@ Work through the plan step by step using the **`sonnet`** model.
   git add <specific files — never .plan-issue-*.md>
   git commit -m "<type>: <description>"
   ```
+- The pre-commit hook blocks the commit if nav or footer links differ between the HTML pages. Fix the pages it names, then commit again.
 - **Never stage or commit `.plan-issue-<number>.md`.**
-- If the plan references updating all 6 HTML files or other cross-cutting changes, use parallel agents as described in the "Agent patterns" section of `CLAUDE.md`.
+- If the plan references updating all 7 HTML files or other cross-cutting changes, use parallel agents as described in the "Agent patterns" section of `CLAUDE.md`.
 
 ### Commit types
 
@@ -159,5 +166,5 @@ gh repo view --json owner,name --jq '"\(.owner.login)/\(.name)"'
 
 ### 3. Handoff
 
-- If Copilot comments are found: tell the user how many were posted and offer to run `/review-pr` immediately to address them.
+- If Copilot comments are found: tell the user how many were posted and suggest typing `/review-pr` to address them (only the user can start that command).
 - If no Copilot comments: confirm CI is green and the PR is ready for human review.

@@ -2,6 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /tests/
 Disallow: /scripts/
-Disallow: /CLAUDE.md
+Disallow: /CLAUDE
 
 Sitemap: https://thomas-schulze-it-solutions.de/sitemap.xml

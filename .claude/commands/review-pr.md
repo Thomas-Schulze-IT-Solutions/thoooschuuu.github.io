@@ -1,3 +1,9 @@
+---
+description: Work through the Copilot review comments on a pull request - fix valid ones, answer the others, resolve the threads.
+argument-hint: "[pr-number]"
+disable-model-invocation: true
+---
+
 # Handle Copilot PR review comments
 
 Review all open Copilot comments on a pull request, apply valid fixes, respond to invalid ones, and resolve all threads.
@@ -53,9 +59,7 @@ Make the code changes. Group all fixes into a single commit:
 
 ```bash
 git add <files>
-git commit -m "fix: address Copilot review comments on <PR title>
-
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
+git commit -m "fix: address Copilot review comments on <PR title>"
 git push
 ```
 
@@ -64,7 +68,7 @@ git push
 For each comment you are NOT applying, post a reply explaining why:
 
 ```bash
-gh api repos/{owner}/{repo}/pulls/comments/{comment_id}/replies \
+gh api repos/{owner}/{repo}/pulls/{pr_number}/comments/{comment_id}/replies \
   -X POST -f body="<explanation>"
 ```
 
