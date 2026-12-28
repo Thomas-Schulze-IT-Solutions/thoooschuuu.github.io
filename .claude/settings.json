@@ -3,17 +3,16 @@
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "if": "Bash(git commit:*)",
         "hooks": [
           {
             "type": "command",
-            "command": "bash scripts/check-html-sync.sh",
+            "if": "Bash(git commit *)",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-commit-html-sync.sh\"",
             "timeout": 15,
             "statusMessage": "Checking HTML nav/footer sync..."
           }
         ]
       }
-    ],
-    "PostToolUse": []
+    ]
   }
 }
