@@ -24,7 +24,7 @@ Personal portfolio and contact site for **Thomas Schulze – IT Solutions**, pub
 
 ## Project overview
 
-A zero-dependency, framework-free static website consisting of six pages:
+A zero-dependency, framework-free static website consisting of six pages (plus a custom `404.html`):
 
 | Page | File | Purpose |
 |------|------|---------|
@@ -51,8 +51,8 @@ thoooschuuu.github.io/
 ├── impressum.html    # Legal notice (Impressum)
 ├── datenschutz.html  # Privacy policy (Datenschutzerklärung)
 ├── 404.html          # Custom GitHub Pages 404 error page (noindex; links back to home)
-├── robots.txt        # Crawl directives (allows all except /tests/; references sitemap)
-├── sitemap.xml       # XML sitemap listing all 6 pages
+├── robots.txt        # Crawl directives (blocks /tests/, /scripts/ and /CLAUDE; references sitemap)
+├── sitemap.xml       # XML sitemap listing all 6 indexed pages
 ├── css/
 │   └── style.css     # Single shared stylesheet (dark/light theme, responsive)
 ├── fonts/
@@ -60,10 +60,13 @@ thoooschuuu.github.io/
 ├── img/
 │   ├── logo.svg      # Full logo
 │   ├── logo-icon.svg # Icon-only logo (used in navbar and as favicon)
+│   ├── favicon-*.png, apple-touch-icon.png # PNG icon variants
 │   └── social-preview.png # 1200×630 px Open Graph / social sharing preview image
 ├── js/
 │   ├── i18n.js       # Translations (DE/EN) + project data rendering
 │   └── main.js       # Vanilla JS: theme toggle, nav highlight, hamburger, contact form
+├── scripts/
+│   └── check-html-sync.sh # Compares nav and footer links across all 7 HTML files
 ├── tests/
 │   ├── playwright.config.js   # Playwright configuration (serves site via python3 -m http.server)
 │   ├── package.json           # Playwright devDependency (tests only, not the site)
@@ -76,11 +79,15 @@ thoooschuuu.github.io/
 │       ├── language.spec.js   # DE/EN switcher and persistence
 │       ├── projects.spec.js   # Project card rendering and accordion interaction
 │       ├── contact.spec.js    # Contact form fields and mailto handler
+│       ├── accessibility.spec.js # Skip link and main landmark
+│       ├── fonts.spec.js      # Arimo loading and preloads
 │       └── datenschutz.spec.js# Privacy-policy compliance guardrails
+├── .claude/          # Claude Code: commit hook and slash commands
+├── CLAUDE.md         # Condensed agent guide for Claude Code
 ├── .github/
 │   ├── copilot-instructions.md  # Agent guide (architecture decisions, conventions, rules)
 │   └── workflows/
-│       └── tests.yml          # CI: runs Playwright tests on every PR to main
+│       └── tests.yml          # CI: sync check + Playwright tests on PRs and pushes to main
 └── README.md         # This file
 ```
 
@@ -128,14 +135,18 @@ Open the URL shown in the terminal (usually <http://localhost:3000>).
 
 ### Page content
 
-Each page is a self-contained HTML file. Navigation, `<head>`, and `<footer>` must be kept in sync across all six files manually – there is no templating engine.
+Each page is a self-contained HTML file. Navigation, `<head>`, and `<footer>` must be kept in sync across all seven HTML files (including `404.html`) manually – there is no templating engine.
 
 **Checklist when adding or renaming a page:**
 
-1. Add an `<li><a href="newpage.html" data-i18n="nav.key">Label</a></li>` entry to the `<ul class="nav-links">` block in **all six** existing HTML files.
-2. Create the new HTML file, copying the `<nav>` and `<footer>` blocks verbatim from an existing page.
+1. Add an `<li><a href="newpage.html" data-i18n="nav.key">Label</a></li>` entry to the `<ul class="nav-links">` block in **all seven** existing HTML files.
+2. Create the new HTML file as a copy of `about.html`, so that the skip link, meta tags, favicons and font preloads are included, then replace title, descriptions, URLs, JSON-LD and content.
 3. Include `<link rel="stylesheet" href="css/style.css" />`, `<script src="js/i18n.js"></script>`, and `<script src="js/main.js"></script>`.
 4. Add the new nav translation key to both the `en` and `de` objects in `js/i18n.js`.
+5. Add the page to `sitemap.xml` (with `<lastmod>`), to `PAGES` in `scripts/check-html-sync.sh` and to the page lists in `tests/e2e/`.
+6. Run `bash scripts/check-html-sync.sh` and the test suite.
+
+With Claude Code, `/add-page` walks through all of these steps.
 
 ### Styles
 
@@ -145,8 +156,11 @@ All CSS lives in `css/style.css`. It is structured in clearly labelled sections:
 /* ===== Arimo Font (locally hosted) ===== */
 /* ===== CSS Reset & Base ===== */
 /* ===== Navigation ===== */
+/* ===== Page Container ===== */
 /* ===== Hero / Landing ===== */
 /* ===== Buttons ===== */
+/* ===== Tech Stack Chips ===== */
+/* ===== Section Styles ===== */
 /* ===== About Page ===== */
 /* ===== Projects Page ===== */
 /* ===== Contact Page ===== */
@@ -156,6 +170,13 @@ All CSS lives in `css/style.css`. It is structured in clearly labelled sections:
 /* ===== Footer ===== */
 /* ===== Impressum Page ===== */
 /* ===== Light Mode ===== */
+/* ===== Project Filter ===== */
+/* ===== Domain Filter ===== */
+/* ===== Accessibility utilities ===== */
+/* ===== Value Propositions (index) ===== */
+/* ===== Availability note (contact) ===== */
+/* ===== Brand / accent icon colours ===== */
+/* ===== Layout helpers ===== */
 /* ===== Responsive ===== */
 ```
 
@@ -187,9 +208,9 @@ The form in `contact.html` uses a **client-side mailto: approach** — no backen
 
 The site includes a complete static SEO layer. All assets are committed to the repository root and served directly by GitHub Pages — no build step or plugin is required.
 
-#### Head metadata (all 6 pages)
+#### Head metadata (all 6 indexed pages)
 
-Every page's `<head>` contains:
+Every indexed page's `<head>` (all except `404.html`) contains:
 
 | Tag | Purpose |
 |-----|---------|
@@ -202,12 +223,14 @@ Every page's `<head>` contains:
 | `<meta property="og:site_name">` | `Thomas Schulze IT Solutions` |
 | `<meta property="og:locale">` | Always `de_DE` |
 | `<meta property="og:image">` | `https://thomas-schulze-it-solutions.de/img/social-preview.png` |
+| `<meta name="twitter:…">` | `card` (`summary_large_image`), `title`, `description`, `image`; same values as the OG tags |
+| `<link rel="alternate" hreflang>` | `de` and `x-default` on the bilingual pages, only `de` on the legal pages |
 
 > **Language rule:** `<title>`, description, and OG preview text are all German-only. Even though the site has a DE/EN language toggle at runtime, search engines index the static HTML — so head metadata must be authored in the primary (German) language.
 
-#### JSON-LD structured data (`index.html` only)
+#### JSON-LD structured data
 
-`index.html` includes a `<script type="application/ld+json">` Person schema in `<head>`. Update it when the job title or contact details change.
+`index.html` (Person and ProfessionalService), `about.html` (ProfilePage), `projects.html` (CollectionPage) and `contact.html` (ContactPage) include a `<script type="application/ld+json">` block in `<head>`. Update them when the job title or contact details change.
 
 #### `robots.txt`
 
@@ -215,16 +238,19 @@ Every page's `<head>` contains:
 User-agent: *
 Allow: /
 Disallow: /tests/
+Disallow: /scripts/
+Disallow: /CLAUDE
 
 Sitemap: https://thomas-schulze-it-solutions.de/sitemap.xml
 ```
 
 - `/tests/` is disallowed so crawlers do not index the Playwright test configs and spec files (which are committed to the repo and therefore publicly accessible on GitHub Pages).
-- Do **not** remove the `Disallow: /tests/` line.
+- `/CLAUDE` covers `CLAUDE.md` as well as the pages GitHub Pages renders from it.
+- Do **not** remove the `Disallow` lines.
 
 #### `sitemap.xml`
 
-Lists all six pages (`index.html`, `about.html`, `projects.html`, `contact.html`, `impressum.html`, `datenschutz.html`) with their canonical URLs, change frequencies, and priorities. Update `sitemap.xml` whenever a page is added or removed.
+Lists all six pages (`index.html`, `about.html`, `projects.html`, `contact.html`, `impressum.html`, `datenschutz.html`) with their canonical URLs, last modification dates, change frequencies, and priorities. Update `sitemap.xml` whenever a page is added, removed or changed.
 
 #### Social preview image
 
@@ -234,7 +260,7 @@ Lists all six pages (`index.html`, `about.html`, `projects.html`, `contact.html`
 
 ## Testing
 
-The site has a **Playwright** test suite in the `tests/` directory. Tests run against a locally served copy of the site (`python3 -m http.server`) and **never** touch the deployed GitHub Pages site.
+The site has a **Playwright** test suite in the `tests/` directory. Tests run against a locally served copy of the site (`python3 -m http.server`) and **never** touch the deployed GitHub Pages site. The port is derived from the checkout path, so parallel git worktrees do not get in each other's way; set `TEST_PORT` to override it.
 
 ### Prerequisites
 
@@ -246,7 +272,7 @@ Node.js ≥ 18 is required to install and run Playwright.
 # From the tests/ directory
 cd tests
 npm install                              # install Playwright (first time only)
-npx playwright install --with-deps chromium  # download Chromium (first time only)
+npx playwright install --with-deps chromium  # download Chromium (first time and after Playwright updates)
 
 # Run all tests
 npx playwright test
@@ -269,18 +295,21 @@ npx playwright test e2e/projects.spec.js
 | `e2e/language.spec.js` | DE/EN switcher updates text, `<html lang>`, `active` class, `localStorage` |
 | `e2e/projects.spec.js` | Project cards render from JS data; accordion expand/collapse (click + keyboard); DE/EN labels |
 | `e2e/contact.spec.js` | Form fields present; mailto handler (form hides on submit, no external POST) |
+| `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to the main content |
+| `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
 | `e2e/datenschutz.spec.js` | **Compliance guardrails** – fail if privacy promises are broken: no cookies, only `ts_theme`/`ts_lang` in `localStorage`, no Google Fonts CDN, no tracking scripts |
 
 ### CI
 
-The workflow `.github/workflows/tests.yml` runs all tests automatically on every pull request targeting `main`. A Playwright HTML report is uploaded as a GitHub Actions artifact (14-day retention) and can be downloaded from the Actions tab if a run fails.
+The workflow `.github/workflows/tests.yml` checks that nav and footer links match on all pages, then runs all tests, on every pull request targeting `main` and every push to `main`. A Playwright HTML report is uploaded as a GitHub Actions artifact (14-day retention) and can be downloaded from the Actions tab if a run fails.
 
 ### When to add or update tests
 
 **Always** add or update tests when you make a change to the site:
 
 - **New JS behaviour** (new event handler, new `window.i18n` feature, new `localStorage` key) → add a case to the relevant `tests/unit/` spec.
-- **New page or new UI component** → add a test to `tests/e2e/navigation.spec.js` and a dedicated `e2e/*.spec.js` if the component has interactive behaviour.
+- **New page** → add it to the page lists in the `navigation`, `accessibility`, `fonts` and `datenschutz` specs.
+- **New UI component** → add a dedicated `e2e/*.spec.js` if the component has interactive behaviour.
 - **Change to the contact form mechanism** (e.g. switching from mailto: to a backend) → update `tests/e2e/contact.spec.js`.
 - **Any change that affects the claims in `datenschutz.html`** (e.g. adding a new `localStorage` key, loading a third-party font, integrating analytics) → update `tests/e2e/datenschutz.spec.js` first, confirm the test fails with your intended change, then update the privacy policy text and make the test pass again.
 - **SEO changes** (new page, renamed page, updated title) → update `sitemap.xml`, the page `<head>` canonical/OG tags, and the relevant assertions in `tests/e2e/navigation.spec.js`.
@@ -295,7 +324,7 @@ Deployment is fully automatic via **GitHub Pages**:
 2. GitHub Pages rebuilds and publishes the site within ~1 minute.
 3. The live URL is `https://thomas-schulze-it-solutions.de`.
 
-> **Note:** The `tests.yml` CI workflow runs the Playwright test suite on pull requests but is separate from the GitHub Pages deployment. Deploying the site does not trigger tests, and test failures do not block deployment — tests are a PR-gate only.
+> **Note:** The `tests.yml` CI workflow runs on pull requests and on pushes to `main`, but is separate from the GitHub Pages deployment. Test failures on `main` do not block deployment, so make sure the PR is green before merging.
 
 ---
 

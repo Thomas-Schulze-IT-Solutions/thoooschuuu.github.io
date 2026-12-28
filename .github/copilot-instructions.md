@@ -1,7 +1,9 @@
-# Copilot Instructions – thomas-schulze-it-solutions.contact.io
+# Copilot Instructions – thoooschuuu.github.io
 
 This file is the authoritative reference for any AI coding agent working on this repository.
 Read it fully before making any changes.
+
+`CLAUDE.md` is the condensed version for Claude Code. When a rule changes, update both files.
 
 ---
 
@@ -11,14 +13,14 @@ A **zero-dependency static GitHub Pages website** for Thomas Schulze, a freelanc
 engineer based in Germany. There is no framework, no build system, and no package manager.
 Every file you see is exactly what the browser receives.
 
-**Live site:** `https://thoooschuuu.github.io/thomas-schulze-it-solutions.contact.io/`
+**Live site:** `https://thomas-schulze-it-solutions.de`
 
 ---
 
 ## Repository map
 
 ```
-thomas-schulze-it-solutions.contact.io/
+thoooschuuu.github.io/
 ├── index.html        # Landing / hero page
 ├── about.html        # About me (bio, skills, stats, services)
 ├── projects.html     # Project portfolio cards
@@ -26,8 +28,8 @@ thomas-schulze-it-solutions.contact.io/
 ├── impressum.html    # Legal notice (Impressum) – German-only (legal requirement)
 ├── datenschutz.html  # Privacy policy (Datenschutzerklärung) – German-only (legal document)
 ├── 404.html          # Custom GitHub Pages 404 error page (noindex; links back to home)
-├── robots.txt        # Crawl directives; allows all except /tests/; references sitemap
-├── sitemap.xml       # XML sitemap listing all 6 pages with priorities and change frequencies
+├── robots.txt        # Crawl directives; blocks /tests/, /scripts/ and /CLAUDE; references sitemap
+├── sitemap.xml       # XML sitemap listing all 6 indexed pages with lastmod, priorities and change frequencies
 ├── css/
 │   └── style.css     # One shared stylesheet – dark/light theme, CSS variables, responsive
 ├── fonts/
@@ -35,10 +37,13 @@ thomas-schulze-it-solutions.contact.io/
 ├── img/
 │   ├── logo.svg      # Full logo
 │   ├── logo-icon.svg # Icon-only logo (navbar + favicon)
+│   ├── favicon-*.png, apple-touch-icon.png # PNG icon variants, linked in every page
 │   └── social-preview.png # 1200×630 px Open Graph / social sharing preview image
 ├── js/
 │   ├── i18n.js       # DE/EN translations + project data rendering
 │   └── main.js       # Theme toggle, nav highlight, hamburger, contact form
+├── scripts/
+│   └── check-html-sync.sh # Compares nav and footer links across all 7 HTML files
 ├── tests/
 │   ├── playwright.config.js   # Playwright config (webServer: python3 -m http.server)
 │   ├── package.json           # Playwright devDependency (tests only, not the site)
@@ -51,11 +56,15 @@ thomas-schulze-it-solutions.contact.io/
 │       ├── language.spec.js   # DE/EN switcher and persistence
 │       ├── projects.spec.js   # Project card rendering and accordion
 │       ├── contact.spec.js    # Contact form fields and mailto handler
+│       ├── accessibility.spec.js # Skip link and main landmark
+│       ├── fonts.spec.js      # Arimo loading and preloads
 │       └── datenschutz.spec.js# Privacy-policy compliance guardrails
+├── .claude/          # Claude Code: commit hook (settings.json) and slash commands
+├── CLAUDE.md         # Condensed agent guide for Claude Code
 ├── .github/
 │   ├── copilot-instructions.md  # ← you are here (agent guide)
 │   └── workflows/
-│       └── tests.yml          # CI: runs Playwright on every PR to main
+│       └── tests.yml          # CI: sync check + Playwright on PRs and pushes to main
 └── README.md         # Developer guide (local setup, testing, deployment, design tokens)
 ```
 
@@ -83,6 +92,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 - ❌ Never create a separate stylesheet for a single page.
 - ✅ Add new component styles in a new labelled section inside `css/style.css` **before** the `/* ===== Responsive ===== */` section.
 - ✅ Always use CSS custom property tokens from `:root`; never hard-code colour hex values in HTML or CSS.
+- ❌ Never use `style="..."` attributes in HTML — `tests/e2e/navigation.spec.js` rejects them.
 
 ### AD-3: Two JS files with strict load order
 
@@ -102,6 +112,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 **Rationale:** Eliminates a third-party network request; GDPR-friendly (no data sent to Google); fonts are always available even offline.  
 **Agent rules:**
 - ❌ Never add a `<link>` to Google Fonts or any external font CDN.
+- ✅ Every page preloads exactly `arimo-latin-400-normal.woff2` and `arimo-latin-700-normal.woff2`; never preload the italics.
 - ✅ The `--font` token provides a graceful fallback stack: `'Arimo', 'Segoe UI', system-ui, -apple-system, sans-serif`.
 - ✅ If new font weights or styles are needed, add the `.woff2` file to `fonts/` and a matching `@font-face` block at the top of `css/style.css` in the `/* ===== Arimo Font ===== */` section.
 
@@ -111,7 +122,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 **Rationale:** A stylesheet cannot read `localStorage`. Moving detection to an external script would require `defer`/`async`, which lets the stylesheet render first with the wrong theme and then flash to the correct one.  
 **Agent rules:**
 - ❌ Never move the inline snippet to an external file or add `defer`/`async` to it.
-- ❌ Never remove or duplicate the inline snippet — one per page, identical across all six pages.
+- ❌ Never remove or duplicate the inline snippet — one per page, identical across all seven HTML files.
 - ✅ Valid `data-theme` values are exactly `"dark"` (default) and `"light"`. No other values are valid.
 - ✅ The `localStorage` key is `ts_theme`. Do not rename it.
 
@@ -135,6 +146,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 - ✅ To add or edit a project, edit **both** `projectsData.en` and `projectsData.de` arrays in `js/i18n.js`.
 - ✅ Each project must have the same `id` (a UUID v4) in both language arrays so they can be correlated.
 - ✅ Projects are automatically sorted by `startDate` descending (most recent first). Do not manually order the arrays.
+- ✅ Every project needs `domains` (work areas for the area filter), using only values from `domainFilterOrder`.
 - ✅ See the **Project data schema** subsection in the JavaScript conventions section below for the full field reference.
 
 ### AD-8: mailto: contact form (no backend)
@@ -167,7 +179,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 
 ### AD-11: Playwright regression test suite in `tests/`
 
-**Decision:** A Playwright test suite lives in `tests/`. It runs against a locally served copy of the static site (`python3 -m http.server`) and never touches the deployed GitHub Pages site. Tests are run on every pull request to `main` via `.github/workflows/tests.yml`.  
+**Decision:** A Playwright test suite lives in `tests/`. It runs against a locally served copy of the static site (`python3 -m http.server`) and never touches the deployed GitHub Pages site. Tests are run on every pull request and push to `main` via `.github/workflows/tests.yml`.  
 **Rationale:** Provides a fast, automated regression check for both humans and coding agents. Compliance guardrails in `tests/e2e/datenschutz.spec.js` catch accidental introduction of cookies, external CDNs, or tracking scripts that would invalidate the privacy policy claims in `datenschutz.html`. Node.js and Playwright are confined to the `tests/` directory and are not loaded by the site.  
 **Agent rules:**
 - ✅ **Always add or update tests when making any change to the site.** See the mapping table in the [Testing](#testing) section below.
@@ -181,18 +193,22 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 
 ### AD-12: Static SEO assets – German-only head metadata, sitemap, robots
 
-**Decision:** All SEO metadata in `<head>` (title, meta description, OpenGraph tags, JSON-LD) is authored in German only. A `robots.txt` and a `sitemap.xml` are committed at the repository root. All six pages carry `<link rel="canonical">`, `<meta property="og:locale" content="de_DE">`, and `<meta property="og:image">` pointing to `img/social-preview.png`.  
+**Decision:** All SEO metadata in `<head>` (title, meta description, OpenGraph tags, JSON-LD) is authored in German only. A `robots.txt` and a `sitemap.xml` are committed at the repository root. All six indexed pages (everything except `404.html`) carry `<link rel="canonical">`, `<meta property="og:locale" content="de_DE">`, and `<meta property="og:image">` pointing to `img/social-preview.png`.  
 **Rationale:** The site is a German-language freelance portfolio targeting the German market. Having English head metadata with `og:locale=de_DE` is contradictory and misleading for scrapers. A static sitemap and robots.txt are crawl-time assets that must exist at the domain root; they cannot be generated at runtime by a zero-build-step static site.  
 **Agent rules:**
 - ✅ All six HTML files must carry `<link rel="canonical">`, `og:type`, `og:url`, `og:title`, `og:description`, `og:site_name`, `og:locale`, and `og:image` in `<head>`.
+- ✅ The same six files carry `twitter:card`, `twitter:title`, `twitter:description` and `twitter:image`, matching the OG values.
+- ✅ `hreflang` links point to the canonical URL: `de` and `x-default` on the four bilingual pages, only `de` on `impressum.html` and `datenschutz.html`.
+- ✅ All seven HTML files link the SVG favicon, both PNG favicons and the apple-touch-icon.
+- ✅ Every `<url>` in `sitemap.xml` has a `<lastmod>`; update it when the page content changes.
 - ✅ `<title>`, `<meta name="description">`, `og:title`, and `og:description` must be in **German** on all pages (including the legal pages `impressum.html` and `datenschutz.html` which are already German).
 - ✅ `og:locale` is always `de_DE` — the site is German-first and has no multi-locale variant.
 - ✅ When renaming or adding a page, add a `<url>` entry to `sitemap.xml` and update the canonical URL in the new page's `<head>`.
-- ✅ `robots.txt` disallows `/tests/` to prevent crawlers from indexing the test directory. Do not remove this `Disallow` line.
+- ✅ `robots.txt` disallows `/tests/`, `/scripts/` and `/CLAUDE` (also covers the pages GitHub renders from `CLAUDE.md`). Do not remove these `Disallow` lines.
 - ❌ Never change `og:locale` from `de_DE` — the site is intentionally German-only for all metadata.
 - ❌ Never write English text in `<title>`, `<meta name="description">`, `og:title`, or `og:description`, even if the page body has an English toggle — search engines index the static head, not the dynamically translated DOM.
 - ✅ `img/social-preview.png` is a 1200×630 px image used as the OpenGraph preview. Update it if the brand or tagline changes significantly; keep the dark amber site theme.
-- ✅ `index.html` carries a `<script type="application/ld+json">` Person schema. When contact details or job title change, update the JSON-LD block as well.
+- ✅ JSON-LD lives in `index.html` (Person and ProfessionalService), `about.html` (ProfilePage), `projects.html` (CollectionPage) and `contact.html` (ContactPage). When contact details or job title change, update all affected blocks.
 
 ---
 
@@ -273,7 +289,14 @@ The stylesheet has two breakpoints. Add media query overrides at the bottom of t
 14. Footer
 15. Impressum Page
 16. Light Mode
-17. Responsive
+17. Project Filter
+18. Domain Filter
+19. Accessibility utilities
+20. Value Propositions (index)
+21. Availability note (contact)
+22. Brand / accent icon colours
+23. Layout helpers
+24. Responsive
 ```
 
 Add new component styles in a new labelled section **before** the Responsive section.
@@ -284,78 +307,23 @@ Add new component styles in a new labelled section **before** the Responsive sec
 
 ### Shared boilerplate per page
 
-Every page follows this skeleton exactly. Copy it when creating a new page:
+There is deliberately no skeleton here: a copy in this file would go stale. **Use `about.html` as the template for a new page** and replace its title, descriptions, URLs, JSON-LD block and `<main>` content. `.claude/commands/add-page.md` lists every step.
 
-```html
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Page Title – Thomas Schulze IT Solutions</title>
-  <meta name="description" content="Page-specific description." />
-  <link rel="icon" type="image/svg+xml" href="img/logo-icon.svg" />
-  <script>
-    (function () {
-      var t = localStorage.getItem('ts_theme');
-      if (!t) { t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
-      document.documentElement.setAttribute('data-theme', t);
-    })();
-  </script>
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
+Every page contains, in this order:
 
-  <nav class="navbar">
-    <a href="index.html" class="navbar-brand"><img src="img/logo-icon.svg" alt="Thomas Schulze IT Solutions" /></a>
-    <ul class="nav-links">
-      <li><a href="index.html" data-i18n="nav.home">Home</a></li>
-      <li><a href="about.html" data-i18n="nav.about">About</a></li>
-      <li><a href="projects.html" data-i18n="nav.projects">Projects</a></li>
-      <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
-    </ul>
-    <button class="hamburger" aria-label="Toggle navigation">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
+1. `<head>`: charset and viewport, German title and description, canonical, `hreflang`, OG tags, Twitter tags, JSON-LD (content pages only), favicon links, inline theme script (AD-5), two font preloads (AD-4), stylesheet. `404.html` is `noindex` and has no `hreflang` or Twitter tags.
+2. `<a href="#main-content" class="skip-link" data-i18n="a11y.skipToMain">` as the first element in `<body>`.
+3. `<nav class="navbar">`, identical in all files.
+4. `<main id="main-content" class="page" tabindex="-1">` with the page content.
+5. `<footer>` with the language and theme controls, identical in all files.
+6. `js/i18n.js`, then `js/main.js` (AD-3).
 
-  <main class="page">
-    <!-- page content here -->
-  </main>
-
-  <footer>
-    <p>&copy; 2026 Thomas Schulze IT Solutions &middot; <a href="contact.html" data-i18n="footer.contact">Contact</a> &middot; <a href="impressum.html" data-i18n="footer.impressum">Impressum</a> &middot; <a href="datenschutz.html" data-i18n="footer.datenschutz">Datenschutz</a></p>
-    <div class="footer-controls">
-      <div class="lang-toggle" aria-label="Language switcher">
-        <button class="lang-btn" data-lang="de">DE</button>
-        <span class="lang-toggle-sep">|</span>
-        <button class="lang-btn" data-lang="en">EN</button>
-      </div>
-      <button class="theme-btn" id="themeToggle" aria-label="Switch colour theme">
-        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-        <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
-    </div>
-  </footer>
-
-  <script src="js/i18n.js"></script>
-  <script src="js/main.js"></script>
-</body>
-</html>
-```
-
-### Navigation – keep all six files in sync
+### Navigation – keep all seven files in sync
 
 There is **no templating**. When you add or rename a navigation item you must update the
-`<ul class="nav-links">` block identically in **all six** HTML files:
-`index.html`, `about.html`, `projects.html`, `contact.html`, `impressum.html`, `datenschutz.html`.
+`<ul class="nav-links">` block identically in **all seven** HTML files:
+`index.html`, `about.html`, `projects.html`, `contact.html`, `impressum.html`, `datenschutz.html`, `404.html`.
+`scripts/check-html-sync.sh` verifies this in CI and before commits made with Claude Code.
 You must also add the corresponding translation key to both `en` and `de` in `js/i18n.js`.
 
 ### Section pattern
@@ -530,7 +498,8 @@ Projects are stored as JS objects inside `js/i18n.js` — not as HTML in `projec
   customerName:   'string',           // Customer/employer name (text-only, HTML-escaped; identical in en and de)
   startDate:      'YYYY-MM-DD',       // ISO 8601 date string (UTC); must be a complete date
   endDate:        'YYYY-MM-DD',       // ISO 8601 date string (UTC); optional — omit for ongoing projects
-  technologies:   ['string', …]       // Array of technology names (text-only, HTML-escaped)
+  technologies:   ['string', …],      // Array of technology names (text-only, HTML-escaped)
+  domains:        ['Backend', …]      // Required. Work areas for the area filter; values from domainFilterOrder, in English in both arrays
 }
 ```
 
@@ -546,6 +515,11 @@ Projects are stored as JS objects inside `js/i18n.js` — not as HTML in `projec
 | `customerDomain` | `escapeHtml()` → text | Plain text only |
 | `customerName` | `escapeHtml()` → text | Plain text only — company name, identical in en and de |
 | `technologies[]` | `escapeHtml()` → text | Plain text only — each entry is one technology name |
+
+**Filters:**
+
+- `domains` drives the area filter. Allowed values are listed in `domainFilterOrder`: `Backend`, `Frontend`, `Cloud / Infra`, `Architecture`, `CX / Analytics`. Values must not contain `|`. A new area also needs an entry in `domainKeyMap` and a `projects.filter.domain.*` key in `en` and `de`.
+- `technologies` drives the technology filter. `filterGroups` bundles related technologies under one button; add a new technology to a group's `members` if it belongs there.
 
 **`domainIcons` mapping:**
 
@@ -565,7 +539,8 @@ var domainIcons = {
 2. Add the project object to `projectsData.en` in `js/i18n.js`.
 3. Add the **same project** (translated) to `projectsData.de` with the **identical `id`**.
 4. If `customerDomain` is new, add it to `domainIcons` in both EN and DE variants if the label differs.
-5. Verify locally with `python3 -m http.server 3000` that the card renders correctly in both languages and both themes.
+5. Set `domains`, and add new technologies to `filterGroups` where they belong to a group.
+6. Verify locally with `python3 -m http.server 3000` that the card renders and appears under its filters correctly in both languages and both themes.
 
 ### Contact form submission
 
@@ -610,7 +585,7 @@ npx playwright test --headed                   # run with a visible browser
 npx playwright test e2e/projects.spec.js       # run a single spec
 ```
 
-The web server (`python3 -m http.server 3000`) is started automatically by Playwright's `webServer` config and stopped when the test run ends. No manual startup is needed.
+The web server (`python3 -m http.server`) is started automatically by Playwright's `webServer` config and stopped when the test run ends. No manual startup is needed. The port is derived from the checkout path so that parallel git worktrees do not test each other's files; set `TEST_PORT` to override it.
 
 ### Test file reference
 
@@ -623,6 +598,8 @@ The web server (`python3 -m http.server 3000`) is started automatically by Playw
 | `e2e/language.spec.js` | DE/EN buttons update text, `<html lang>`, `active` class; choice persists across navigation and reload |
 | `e2e/projects.spec.js` | Cards rendered from JS data; first card auto-opens; accordion click/keyboard; DE/EN labels |
 | `e2e/contact.spec.js` | All form fields present; form hides on submit (proves `e.preventDefault()` ran); no external POST |
+| `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to `<main id="main-content">` on every page |
+| `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
 | `e2e/datenschutz.spec.js` | **Compliance guardrails:** no cookies, only `ts_theme`/`ts_lang` in localStorage, no Google Fonts CDN, no tracking scripts, no external POST on form submit |
 
 ### When to add or update tests
@@ -633,7 +610,7 @@ The web server (`python3 -m http.server 3000`) is started automatically by Playw
 |----------------|------------------------|
 | New JS behaviour in `main.js` (event handler, localStorage key, DOM interaction) | `tests/unit/main.spec.js` |
 | New or changed `window.i18n` feature | `tests/unit/i18n.spec.js` |
-| New page added | `tests/e2e/navigation.spec.js` (page load + structure) + dedicated `e2e/*.spec.js` for interactive behaviour |
+| New page added | Page lists in `navigation.spec.js`, `accessibility.spec.js`, `fonts.spec.js` and `datenschutz.spec.js` + dedicated `e2e/*.spec.js` for interactive behaviour |
 | New UI component with interaction | Dedicated `tests/e2e/*.spec.js` |
 | Contact form mechanism changed | `tests/e2e/contact.spec.js` |
 | New `localStorage` key added | `tests/unit/main.spec.js` or `tests/unit/i18n.spec.js` + `tests/e2e/datenschutz.spec.js` (add key to `permitted` set) + update `datenschutz.html` |
@@ -672,7 +649,7 @@ To change the delivery email: update the `mailto:` address in the `mailtoUrl` st
 | Change colours or typography | `css/style.css` – `:root` tokens |
 | Add a new UI component | `css/style.css` (new labelled section), then use in the relevant HTML + `tests/e2e/` |
 | Change form behaviour | `js/main.js` – contact form handler + `tests/e2e/contact.spec.js` |
-| Add a new page | New `.html` file + add nav link in all six existing HTML files + add translation keys in `js/i18n.js` + `tests/e2e/navigation.spec.js` |
+| Add a new page | New `.html` file + add nav link in all seven existing HTML files + `PAGES` in `scripts/check-html-sync.sh` + add translation keys in `js/i18n.js` + page lists in `tests/e2e/` |
 | Change the contact delivery email | `js/main.js` – update the `mailto:` address in `mailtoUrl` |
 | Switch to a backend form service | Update `js/main.js` (replace mailto block with `fetch()`) and `action` on `<form>` in `contact.html` + `tests/e2e/contact.spec.js` + `datenschutz.html` |
 | Update hero headline or chips | `index.html` + translation keys in `js/i18n.js` |
@@ -684,9 +661,9 @@ To change the delivery email: update the `mailto:` address in the `mailtoUrl` st
 | Add a new `localStorage` key | The JS file that sets the key + `tests/unit/` spec + `tests/e2e/datenschutz.spec.js` (`permitted` set) + `datenschutz.html` |
 | Add any third-party resource | The HTML/CSS/JS file + `tests/e2e/datenschutz.spec.js` (compliance checks) + `datenschutz.html` |
 | Update page title / description / OG tags | The relevant `.html` file(s) – keep `<title>`, `og:title`, and `og:description` in German |
-| Add a new page (SEO) | Add a `<url>` entry to `sitemap.xml`; add `<link rel="canonical">` + full OG tags to the new page's `<head>` |
+| Add a new page (SEO) | Add a `<url>` entry with `<lastmod>` to `sitemap.xml`; add canonical, `hreflang`, OG and Twitter tags to the new page's `<head>` |
 | Update the social preview image | Replace `img/social-preview.png` (1200×630 px, dark amber theme) |
-| Update JSON-LD structured data | `index.html` – the `<script type="application/ld+json">` Person schema block |
+| Update JSON-LD structured data | The `<script type="application/ld+json">` blocks in `index.html`, `about.html`, `projects.html` and `contact.html` |
 
 ---
 
