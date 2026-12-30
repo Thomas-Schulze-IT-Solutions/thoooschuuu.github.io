@@ -84,14 +84,24 @@ if (contactForm) {
 
     var name    = nameEl    ? nameEl.value.trim()    : '';
     var email   = emailEl   ? emailEl.value.trim()   : '';
-    var subject = subjectEl ? subjectEl.value.trim() : '';
     var message = messageEl ? messageEl.value.trim() : '';
+
+    // `required` accepts a value of nothing but spaces, so write the trimmed values back before checking
+    if (nameEl)    { nameEl.value    = name; }
+    if (emailEl)   { emailEl.value   = email; }
+    if (messageEl) { messageEl.value = message; }
+    if (!contactForm.reportValidity()) { return; }
+
+    // The option text is translated, its value is not. Without a choice use a neutral subject, not the prompt.
+    var subject = subjectEl && subjectEl.value
+      ? subjectEl.options[subjectEl.selectedIndex].textContent.trim()
+      : (window.i18n && window.i18n.t('contact.form.subject.fallback')) || 'Kontaktanfrage';
 
     var body = ((window.i18n && window.i18n.t('contact.form.name.label')) || 'Name') + ': ' + name
              + '\n' + ((window.i18n && window.i18n.t('contact.form.email.label')) || 'E-Mail') + ': ' + email
              + '\n\n' + message;
     var mailtoUrl = 'mailto:info@thomas-schulze-it-solutions.de'
-      + '?subject=' + encodeURIComponent(subject || (window.i18n && window.i18n.t('contact.form.subject.default')) || 'Kontaktanfrage')
+      + '?subject=' + encodeURIComponent(subject)
       + '&body='    + encodeURIComponent(body);
 
     window.location.href = mailtoUrl;
@@ -99,6 +109,21 @@ if (contactForm) {
     contactForm.style.display = 'none';
     if (formSuccess) {
       formSuccess.style.display = 'block';
+      formSuccess.focus();
+    }
+  });
+}
+
+// The page cannot tell whether an email client opened, so the way back keeps everything the visitor typed
+const formBack = document.getElementById('formBack');
+
+if (contactForm && formSuccess && formBack) {
+  formBack.addEventListener('click', function () {
+    formSuccess.style.display = 'none';
+    contactForm.style.display = '';
+    var messageEl = contactForm.querySelector('[name="message"]');
+    if (messageEl) {
+      messageEl.focus();
     }
   });
 }

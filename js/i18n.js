@@ -111,6 +111,7 @@
       'contact.form.email.placeholder':  'your@email.com',
       'contact.form.subject.label':      'Subject',
       'contact.form.subject.default':    'Select a topic…',
+      'contact.form.subject.fallback':   'Contact Request',
       'contact.form.subject.project':    'Project Inquiry',
       'contact.form.subject.consult':    'Consulting',
       'contact.form.subject.augment':    'Team Augmentation',
@@ -119,8 +120,10 @@
       'contact.form.message.label':      'Message',
       'contact.form.message.placeholder':'Tell me about your project or question…',
       'contact.form.submit':             'Send Message →',
-      'contact.form.success.title':      'Email client opened!',
-      'contact.form.success.text':       'Your email client should have opened with a pre-filled message. Please review and send it to reach me directly.',
+      'contact.form.success.title':      'One more step: send the email',
+      'contact.form.success.text':       'Your email client should have opened with a pre-filled message. It only reaches me once you send it there.',
+      'contact.form.success.fallback':   'Nothing opened? Write to me directly:',
+      'contact.form.back':               'Back to the form',
       'contact.form.error':              'Failed – please try again',
 
       /* --- 404 page --- */
@@ -233,6 +236,7 @@
       'contact.form.email.placeholder':  'ihre@email.de',
       'contact.form.subject.label':      'Betreff',
       'contact.form.subject.default':    'Thema auswählen…',
+      'contact.form.subject.fallback':   'Kontaktanfrage',
       'contact.form.subject.project':    'Projektanfrage',
       'contact.form.subject.consult':    'Consulting',
       'contact.form.subject.augment':    'Team-Augmentation',
@@ -241,8 +245,10 @@
       'contact.form.message.label':      'Nachricht',
       'contact.form.message.placeholder':'Erzählen Sie mir von Ihrem Projekt oder Ihrer Frage…',
       'contact.form.submit':             'Nachricht senden →',
-      'contact.form.success.title':      'E-Mail-Programm geöffnet!',
-      'contact.form.success.text':       'Ihr E-Mail-Programm sollte sich mit einer vorausgefüllten Nachricht geöffnet haben. Bitte prüfen und senden Sie diese, um mich direkt zu erreichen.',
+      'contact.form.success.title':      'Bitte noch absenden',
+      'contact.form.success.text':       'Ihr E-Mail-Programm sollte sich mit einer vorausgefüllten Nachricht geöffnet haben. Erst wenn Sie sie dort absenden, erreicht sie mich.',
+      'contact.form.success.fallback':   'Es hat sich nichts geöffnet? Schreiben Sie mir direkt:',
+      'contact.form.back':               'Zurück zum Formular',
       'contact.form.error':              'Fehlgeschlagen – bitte erneut versuchen',
 
       /* --- 404 page --- */

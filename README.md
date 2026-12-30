@@ -192,7 +192,7 @@ Two scripts are loaded by every page (in order):
    - **Theme toggle** – reads/writes `data-theme` on `<html>` and persists the choice to `localStorage` (`ts_theme`).
    - **Active nav link** – marks the `<a>` matching the current filename with the class `active`.
    - **Hamburger menu** – toggles `.open` on `.nav-links` and animates the three `<span>` bars into an ✕.
-   - **Contact form** – intercepts `submit`, builds a pre-filled `mailto:` URL from the form fields, opens the system email client, and shows `#formSuccess`.
+   - **Contact form** – intercepts `submit`, builds a pre-filled `mailto:` URL from the form fields, opens the system email client, and shows `#formSuccess` with a way back to the filled form.
 
 Both files use ES6+ syntax (for example, `const` and `FormData`) and target modern evergreen browsers.
 No transpiler or bundler is used – the scripts are loaded directly via `<script>` tags.
@@ -201,7 +201,7 @@ No transpiler or bundler is used – the scripts are loaded directly via `<scrip
 
 The form in `contact.html` uses a **client-side mailto: approach** — no backend or external service required. When the user submits the form, `js/main.js` collects the field values, builds a pre-filled `mailto:` URL, and navigates to it so the system email client opens with the message ready to send.
 
-- To change the delivery email address: update the `mailto:` address in all of the following places so they stay in sync: the `mailtoUrl` string inside the submit handler in `js/main.js`, the `action="mailto:..."` attribute on the `<form>` in `contact.html` (for the non-JS fallback), and the visible contact email link in `contact.html`.
+- To change the delivery email address: update the `mailto:` address in all of the following places so they stay in sync: the `mailtoUrl` string inside the submit handler in `js/main.js`, the `action="mailto:..."` attribute on the `<form>` in `contact.html` (for the non-JS fallback), and the two visible email links in `contact.html` (contact details and `#formSuccess`).
 - To switch to a backend service (Azure Logic App, AWS API Gateway + SES, a PHP endpoint, etc.), replace the `window.location.href = mailtoUrl` block in `js/main.js` with a `fetch()` call to that endpoint, update the `action` attribute on `<form>` in `contact.html`, and restore the `formSuccess` / error-button pattern.
 
 ### SEO
@@ -294,7 +294,7 @@ npx playwright test e2e/projects.spec.js
 | `e2e/theme.spec.js` | Theme toggle flips `data-theme`, persists across navigation and reload; contrast of the primary button in both themes |
 | `e2e/language.spec.js` | DE/EN switcher updates text, `<html lang>`, `active` class, `localStorage` |
 | `e2e/projects.spec.js` | Project cards render from JS data; accordion expand/collapse (click + keyboard); DE/EN labels |
-| `e2e/contact.spec.js` | Form fields present; mailto handler (form hides on submit, no external POST) |
+| `e2e/contact.spec.js` | Form fields present; required fields; recipient, subject and body of the mailto: URL; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to the main content |
 | `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
 | `e2e/datenschutz.spec.js` | **Compliance guardrails** – fail if privacy promises are broken: no cookies, only `ts_theme`/`ts_lang` in `localStorage`, no Google Fonts CDN, no tracking scripts |

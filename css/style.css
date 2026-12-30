@@ -933,6 +933,7 @@ img {
 
 .form-success p {
   color: var(--text-muted);
+  margin-bottom: 1rem;
 }
 
 /* ===== Language Toggle ===== */
