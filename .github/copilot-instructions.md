@@ -135,7 +135,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 - ❌ Never hard-code English-only text in HTML markup.
 - ❌ Never set `<html lang="">` to a fixed value other than `de` in a new page — i18n.js overwrites it at runtime based on the user's preference.
 - ✅ The `localStorage` key is `ts_lang`. Valid values are `"de"` and `"en"` only; anything else is normalised to `"de"`.
-- **Exception – legal pages:** `impressum.html` and `datenschutz.html` are intentionally German-only. These are legal documents required under German law (TMG, DSGVO) and are conventionally authored in German. They do not use `data-i18n` attributes and their content must not be machine-translated. The footer links to these pages are translated via `footer.impressum` / `footer.datenschutz` keys.
+- **Exception – legal pages:** `impressum.html` and `datenschutz.html` are intentionally German-only. These are legal documents required under German law (DDG, TDDDG, DSGVO) and are conventionally authored in German. They do not use `data-i18n` attributes and their content must not be machine-translated. The footer links to these pages are translated via `footer.impressum` / `footer.datenschutz` keys.
 
 ### AD-7: Projects rendered dynamically from JS data objects (not HTML)
 
@@ -605,7 +605,7 @@ The web server (`python3 -m http.server`) is started automatically by Playwright
 | `e2e/contact.spec.js` | All form fields present; required fields are enforced; recipient, subject and body of the mailto: URL in both languages; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to `<main id="main-content">` on every page |
 | `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
-| `e2e/datenschutz.spec.js` | **Compliance guardrails:** no cookies, only `ts_theme`/`ts_lang` in localStorage, no Google Fonts CDN, no tracking scripts, no external POST on form submit |
+| `e2e/datenschutz.spec.js` | **Compliance guardrails:** no cookies, only `ts_theme`/`ts_lang` in localStorage, no Google Fonts CDN, no tracking scripts, no external POST on form submit; legal pages cite laws in force |
 
 ### When to add or update tests
 
