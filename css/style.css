@@ -54,6 +54,8 @@
   --white: #ffffff;
   --accent: #ffc250;
   --accent-light: #ffd580;
+  /* Text on --primary surfaces (buttons); overridden in light mode */
+  --on-primary: #100e08;
   --text: #e0e0e0;
   --text-muted: #9e9e9e;
   --card-bg: #1e1b10;
@@ -288,14 +290,14 @@ img {
 
 .btn-primary {
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: var(--darker);
+  color: var(--on-primary);
   box-shadow: 0 4px 16px rgba(255, 194, 80, 0.3);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(255, 194, 80, 0.4);
-  color: var(--darker);
+  color: var(--on-primary);
 }
 
 .btn-outline {
@@ -931,6 +933,7 @@ img {
 
 .form-success p {
   color: var(--text-muted);
+  margin-bottom: 1rem;
 }
 
 /* ===== Language Toggle ===== */
@@ -1101,12 +1104,8 @@ html[data-theme="light"] {
   --primary: #8a5c00;
   --primary-dark: #6b4600;
   --primary-darker: #503400;
-}
-
-/* btn-primary needs explicit dark text in light mode (--darker becomes light cream) */
-html[data-theme="light"] .btn-primary,
-html[data-theme="light"] .btn-primary:hover {
-  color: #1e1b10;
+  /* White text on the dark amber gradient: 5.8:1 at its light end, 8.4:1 at its dark end */
+  --on-primary: #ffffff;
 }
 
 /* Hero logo: logo.svg uses hardcoded near-white (#e0e0e0) and bright amber (#ffc250)

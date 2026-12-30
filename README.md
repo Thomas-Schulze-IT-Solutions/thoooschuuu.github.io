@@ -192,7 +192,7 @@ Two scripts are loaded by every page (in order):
    - **Theme toggle** – reads/writes `data-theme` on `<html>` and persists the choice to `localStorage` (`ts_theme`).
    - **Active nav link** – marks the `<a>` matching the current filename with the class `active`.
    - **Hamburger menu** – toggles `.open` on `.nav-links` and animates the three `<span>` bars into an ✕.
-   - **Contact form** – intercepts `submit`, builds a pre-filled `mailto:` URL from the form fields, opens the system email client, and shows `#formSuccess`.
+   - **Contact form** – intercepts `submit`, builds a pre-filled `mailto:` URL from the form fields, opens the system email client, and shows `#formSuccess` with a way back to the filled form.
 
 Both files use ES6+ syntax (for example, `const` and `FormData`) and target modern evergreen browsers.
 No transpiler or bundler is used – the scripts are loaded directly via `<script>` tags.
@@ -201,7 +201,7 @@ No transpiler or bundler is used – the scripts are loaded directly via `<scrip
 
 The form in `contact.html` uses a **client-side mailto: approach** — no backend or external service required. When the user submits the form, `js/main.js` collects the field values, builds a pre-filled `mailto:` URL, and navigates to it so the system email client opens with the message ready to send.
 
-- To change the delivery email address: update the `mailto:` address in all of the following places so they stay in sync: the `mailtoUrl` string inside the submit handler in `js/main.js`, the `action="mailto:..."` attribute on the `<form>` in `contact.html` (for the non-JS fallback), and the visible contact email link in `contact.html`.
+- To change the delivery email address: update the `mailto:` address in all of the following places so they stay in sync: the `mailtoUrl` string inside the submit handler in `js/main.js`, the `action="mailto:..."` attribute on the `<form>` in `contact.html` (for the non-JS fallback), and the two visible email links in `contact.html` (contact details and `#formSuccess`).
 - To switch to a backend service (Azure Logic App, AWS API Gateway + SES, a PHP endpoint, etc.), replace the `window.location.href = mailtoUrl` block in `js/main.js` with a `fetch()` call to that endpoint, update the `action` attribute on `<form>` in `contact.html`, and restore the `formSuccess` / error-button pattern.
 
 ### SEO
@@ -291,13 +291,13 @@ npx playwright test e2e/projects.spec.js
 | `unit/i18n.spec.js` | `window.i18n` API: `t()`, `setLanguage()`, all three `data-i18n*` attributes, `localStorage` persistence |
 | `unit/main.spec.js` | Theme toggle, active nav link per page, hamburger menu, contact form `e.preventDefault()` |
 | `e2e/navigation.spec.js` | All 6 pages load without JS errors; nav and footer links; required structural elements; canonical URL, OG tags, and SEO title per page |
-| `e2e/theme.spec.js` | Theme toggle flips `data-theme`, persists across navigation and reload |
+| `e2e/theme.spec.js` | Theme toggle flips `data-theme`, persists across navigation and reload; contrast of the primary button in both themes |
 | `e2e/language.spec.js` | DE/EN switcher updates text, `<html lang>`, `active` class, `localStorage` |
 | `e2e/projects.spec.js` | Project cards render from JS data; accordion expand/collapse (click + keyboard); DE/EN labels |
-| `e2e/contact.spec.js` | Form fields present; mailto handler (form hides on submit, no external POST) |
+| `e2e/contact.spec.js` | Form fields present; required fields; recipient, subject and body of the mailto: URL; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to the main content |
 | `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
-| `e2e/datenschutz.spec.js` | **Compliance guardrails** – fail if privacy promises are broken: no cookies, only `ts_theme`/`ts_lang` in `localStorage`, no Google Fonts CDN, no tracking scripts |
+| `e2e/datenschutz.spec.js` | **Compliance guardrails** – fail if privacy promises are broken: no cookies, only `ts_theme`/`ts_lang` in `localStorage`, no Google Fonts CDN, no tracking scripts; legal pages cite laws in force |
 
 ### CI
 
@@ -341,6 +341,7 @@ All colours, spacing, and timing values are defined as CSS custom properties on 
 | `--accent` | `#ffc250` | Highlight colour, skill dots, section labels |
 | `--accent-light` | `#ffd580` | Lighter accent variant |
 | `--dark` | `#1a1710` | Page background (dark mode) |
+| `--on-primary` | `#100e08` | Text on `--primary` surfaces (primary button); `#ffffff` in light mode |
 | `--darker` | `#100e08` | Navbar, alternate section background |
 | `--light` | `#f8f9fa` | Page background (light mode) |
 | `--card-bg` | `#1e1b10` | Card backgrounds |

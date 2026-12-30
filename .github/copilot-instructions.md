@@ -135,7 +135,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 - ❌ Never hard-code English-only text in HTML markup.
 - ❌ Never set `<html lang="">` to a fixed value other than `de` in a new page — i18n.js overwrites it at runtime based on the user's preference.
 - ✅ The `localStorage` key is `ts_lang`. Valid values are `"de"` and `"en"` only; anything else is normalised to `"de"`.
-- **Exception – legal pages:** `impressum.html` and `datenschutz.html` are intentionally German-only. These are legal documents required under German law (TMG, DSGVO) and are conventionally authored in German. They do not use `data-i18n` attributes and their content must not be machine-translated. The footer links to these pages are translated via `footer.impressum` / `footer.datenschutz` keys.
+- **Exception – legal pages:** `impressum.html` and `datenschutz.html` are intentionally German-only. These are legal documents required under German law (DDG, TDDDG, DSGVO) and are conventionally authored in German. They do not use `data-i18n` attributes and their content must not be machine-translated. The footer links to these pages are translated via `footer.impressum` / `footer.datenschutz` keys.
 
 ### AD-7: Projects rendered dynamically from JS data objects (not HTML)
 
@@ -155,7 +155,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 **Rationale:** Zero dependencies, no API keys, no monthly cost, GDPR-friendly — the message goes directly from the user's own email client to the inbox.  
 **Agent rules:**
 - ❌ Never remove `e.preventDefault()` from the form submit handler in `main.js` — it is still required to prevent the browser's native form navigation before the mailto URL is built.
-- ✅ To change the delivery email address, update the `mailto:` address in the `mailtoUrl` string inside the submit handler in `js/main.js`, and update the matching `mailto:` addresses in `contact.html` (the form `action="mailto:…"` and the contact mail link) so the fallback path stays consistent.
+- ✅ To change the delivery email address, update the `mailto:` address in the `mailtoUrl` string inside the submit handler in `js/main.js`, and update the matching `mailto:` addresses in `contact.html` (the form `action="mailto:…"`, the contact mail link and the link in `#formSuccess`) so the fallback path stays consistent.
 - ✅ To replace the mailto: approach with a backend endpoint (e.g. Azure Logic App, AWS API Gateway + SES, or a PHP script), replace the `window.location.href = mailtoUrl` block with a `fetch()` call and restore `formSuccess` / error handling accordingly. Update the `action` attribute on `<form>` in `contact.html` as well.
 
 ### AD-9: WCAG AA colour contrast enforced in light mode
@@ -165,6 +165,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 **Agent rules:**
 - ❌ Never change `--accent`, `--primary`, or their `-dark`/`-darker` variants in `:root` without also verifying the corresponding overrides in `html[data-theme="light"]` meet WCAG AA (≥4.5:1 for text, ≥3:1 for UI components).
 - ✅ Use a contrast checker (e.g., [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)) before committing new colour values.
+- ✅ Text on a `--primary` surface uses `--on-primary` (dark in the dark theme, white in the light one). `tests/e2e/theme.spec.js` measures the primary button on every page in both themes.
 - ✅ Update the WCAG comment in `css/style.css` near the light-mode overrides if you change the values.
 
 ### AD-10: Inline SVG icons; external SVG logo
@@ -238,6 +239,7 @@ border-radius: 12px;
 | `--accent` | `#ffc250` | Highlights, dots, section labels |
 | `--accent-light` | `#ffd580` | Lighter accent variant |
 | `--dark` | `#1a1710` | Page background (dark mode) |
+| `--on-primary` | `#100e08` | Text on `--primary` surfaces (primary button); `#ffffff` in light mode |
 | `--darker` | `#100e08` | Navbar, alternate sections |
 | `--light` | `#f8f9fa` | Page background (light mode) |
 | `--card-bg` | `#1e1b10` | Card backgrounds |
@@ -549,7 +551,9 @@ The form uses the **mailto: client-side** pattern — no backend required:
 ```js
 contactForm.addEventListener('submit', function (e) {
   e.preventDefault();               // prevent native form navigation
-  // … collect field values …
+  // … collect and trim field values …
+  if (!contactForm.reportValidity()) { return; }  // required fields and email format
+  // subject = visible text of the chosen option, or contact.form.subject.fallback
   var mailtoUrl = 'mailto:info@thomas-schulze-it-solutions.de'
     + '?subject=' + encodeURIComponent(subject)
     + '&body='    + encodeURIComponent(body);
@@ -560,7 +564,8 @@ contactForm.addEventListener('submit', function (e) {
 ```
 
 Do **not** remove `e.preventDefault()` – it prevents the browser's native form submission
-so the mailto URL can be built and the success panel can be shown.
+so the mailto URL can be built and the success panel can be shown. Do **not** add `novalidate` to the form either.
+The page cannot tell whether an email client opened, so `#formSuccess` names the address and `#formBack` returns to the form with everything the visitor typed.
 
 To switch to a backend endpoint (Azure Logic App, AWS API Gateway + SES, Strato PHP, etc.)
 replace the `window.location.href = mailtoUrl` block with a `fetch()` call and restore the
@@ -594,13 +599,13 @@ The web server (`python3 -m http.server`) is started automatically by Playwright
 | `unit/i18n.spec.js` | `window.i18n.t()`, `setLanguage()`, all `data-i18n*` attribute types, `localStorage` persistence and invalid-value fallback |
 | `unit/main.spec.js` | Theme toggle, `ts_theme` persistence, active nav link per page, hamburger menu open/close, contact form `e.preventDefault()` |
 | `e2e/navigation.spec.js` | All 6 pages load without JS errors; nav and footer links; every page has `<nav>`, `<main>`, `<footer>`, theme/lang buttons |
-| `e2e/theme.spec.js` | `data-theme` set before DOMContentLoaded; toggle flips theme; persists across navigation and reload |
+| `e2e/theme.spec.js` | `data-theme` set before DOMContentLoaded; toggle flips theme; persists across navigation and reload; contrast of the primary button in both themes |
 | `e2e/language.spec.js` | DE/EN buttons update text, `<html lang>`, `active` class; choice persists across navigation and reload |
 | `e2e/projects.spec.js` | Cards rendered from JS data; first card auto-opens; accordion click/keyboard; DE/EN labels |
-| `e2e/contact.spec.js` | All form fields present; form hides on submit (proves `e.preventDefault()` ran); no external POST |
+| `e2e/contact.spec.js` | All form fields present; required fields are enforced; recipient, subject and body of the mailto: URL in both languages; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to `<main id="main-content">` on every page |
 | `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
-| `e2e/datenschutz.spec.js` | **Compliance guardrails:** no cookies, only `ts_theme`/`ts_lang` in localStorage, no Google Fonts CDN, no tracking scripts, no external POST on form submit |
+| `e2e/datenschutz.spec.js` | **Compliance guardrails:** no cookies, only `ts_theme`/`ts_lang` in localStorage, no Google Fonts CDN, no tracking scripts, no external POST on form submit; legal pages cite laws in force |
 
 ### When to add or update tests
 
@@ -635,7 +640,7 @@ The web server (`python3 -m http.server`) is started automatically by Playwright
 | Email field name | `_replyto` (value is included in the mailto body) |
 | Success element | `#formSuccess` (hidden `<div>`, shown after `window.location.href` is set) |
 
-To change the delivery email: update the `mailto:` address in the `mailtoUrl` string in `js/main.js`, and keep `contact.html` in sync (form `action="mailto:…"` and the visible contact mail link).
+To change the delivery email: update the `mailto:` address in the `mailtoUrl` string in `js/main.js`, and keep `contact.html` in sync (form `action="mailto:…"`, the visible contact mail link and the link in `#formSuccess`).
 
 ---
 

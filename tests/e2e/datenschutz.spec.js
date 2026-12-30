@@ -196,3 +196,26 @@ test.describe('Datenschutz – technical compliance (claims must stay true)', ()
     expect(externalFormRequests).toHaveLength(0);
   });
 });
+
+test.describe('Legal pages – laws in force', () => {
+  for (const path of ['/impressum.html', '/datenschutz.html']) {
+    test(`${path} does not cite the repealed TMG or TTDSG`, async ({ page }) => {
+      await page.goto(path);
+      const text = await page.locator('main').innerText();
+      expect(text).not.toMatch(/\b(TMG|TTDSG)\b/);
+    });
+  }
+
+  test('impressum names § 5 DDG', async ({ page }) => {
+    await page.goto('/impressum.html');
+    await expect(page.locator('.impressum-intro')).toHaveText('Angaben gemäß § 5 DDG');
+  });
+
+  test('datenschutz names § 25 TDDDG and the current address of the authority', async ({ page }) => {
+    await page.goto('/datenschutz.html');
+    const main = page.locator('main');
+    await expect(main).toContainText('§ 25 Abs. 2 Nr. 2 TDDDG');
+    await expect(main).toContainText('Maternistraße 17');
+    await expect(main.locator('a[href="https://www.datenschutz.sachsen.de"]')).toBeVisible();
+  });
+});
