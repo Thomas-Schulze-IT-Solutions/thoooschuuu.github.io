@@ -425,6 +425,17 @@ test.describe('Projects page – additional technology groups', () => {
     const angularBtn = page.locator('.filter-btn[data-filter="Angular"]');
     expect(await angularBtn.count()).toBe(0);
   });
+
+  test('AI group is translated and shows the pipeline analysis project', async ({ page }) => {
+    const btn = page.locator('.filter-btn[data-filter-group="ai"]');
+    await expect(btn).toHaveText('KI-Entwicklung');
+    await btn.click();
+    const visible = page.locator('.project-card:not(.is-hidden)');
+    await expect(visible.filter({ hasText: 'Pipeline-Analyse für Azure DevOps' })).toHaveCount(1);
+    await page.evaluate(() => window.i18n.setLanguage('en'));
+    await expect(btn).toHaveText('AI Development');
+    await expect(visible.filter({ hasText: 'Pipeline Analysis for Azure DevOps' })).toHaveCount(1);
+  });
 });
 
 test.describe('Projects page – filter overflow toggle', () => {
