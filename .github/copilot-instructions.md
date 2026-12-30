@@ -606,7 +606,7 @@ The web server (`python3 -m http.server`) is started automatically by Playwright
 | `e2e/contact.spec.js` | All form fields present; required fields are enforced; recipient, subject and body of the mailto: URL in both languages; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to `<main id="main-content">` on every page |
 | `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
-| `e2e/datenschutz.spec.js` | **Compliance guardrails:** no cookies, only `ts_theme`/`ts_lang` in localStorage, no Google Fonts CDN, no tracking scripts, no external POST on form submit; legal pages cite laws in force |
+| `e2e/datenschutz.spec.js` | **Compliance guardrails:** no cookies, only `ts_theme`/`ts_lang` in localStorage, no Google Fonts CDN, no tracking scripts, no external POST on form submit; legal pages cite laws in force and cover contact by phone |
 
 ### When to add or update tests
 
@@ -663,6 +663,7 @@ To change the delivery email: update the `mailto:` address in the `mailtoUrl` st
 | Change the theme colour palette | `css/style.css` – `:root` tokens and `html[data-theme="light"]` overrides |
 | Replace or update the logo | `img/logo.svg` and/or `img/logo-icon.svg` |
 | Update the Impressum | `impressum.html` |
+| Change the phone number or its provider | `impressum.html` (number shown and `tel:` link) + `datenschutz.html` section 4 (provider) |
 | Update the Privacy Policy | `datenschutz.html` |
 | Add a new `localStorage` key | The JS file that sets the key + `tests/unit/` spec + `tests/e2e/datenschutz.spec.js` (`permitted` set) + `datenschutz.html` |
 | Add any third-party resource | The HTML/CSS/JS file + `tests/e2e/datenschutz.spec.js` (compliance checks) + `datenschutz.html` |

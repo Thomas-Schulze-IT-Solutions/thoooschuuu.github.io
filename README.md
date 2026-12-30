@@ -297,7 +297,7 @@ npx playwright test e2e/projects.spec.js
 | `e2e/contact.spec.js` | Form fields present; required fields; recipient, subject and body of the mailto: URL; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to the main content |
 | `e2e/fonts.spec.js` | Arimo loads without failed requests; only the 400 and 700 normal weights are preloaded |
-| `e2e/datenschutz.spec.js` | **Compliance guardrails** – fail if privacy promises are broken: no cookies, only `ts_theme`/`ts_lang` in `localStorage`, no Google Fonts CDN, no tracking scripts; legal pages cite laws in force |
+| `e2e/datenschutz.spec.js` | **Compliance guardrails** – fail if privacy promises are broken: no cookies, only `ts_theme`/`ts_lang` in `localStorage`, no Google Fonts CDN, no tracking scripts; legal pages cite laws in force and cover contact by phone |
 
 ### CI
 
