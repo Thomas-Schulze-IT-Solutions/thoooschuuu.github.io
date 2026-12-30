@@ -65,3 +65,40 @@ test.describe('Theme toggle', () => {
     expect(theme).toBe('dark');
   });
 });
+
+test.describe('Primary button – contrast (AD-9)', () => {
+  /** Lowest WCAG contrast between the text of the element and any colour stop of its gradient. */
+  const lowestContrast = el => {
+    const style = getComputedStyle(el);
+    const rgb = css => css.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const luminance = css => {
+      const [r, g, b] = rgb(css).map(v => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const text = luminance(style.color);
+    const stops = style.backgroundImage.match(/rgba?\([^)]+\)/g) ?? [];
+    if (stops.length === 0) { return 0; }
+    return Math.min(...stops.map(stop => {
+      const surface = luminance(stop);
+      return (Math.max(text, surface) + 0.05) / (Math.min(text, surface) + 0.05);
+    }));
+  };
+
+  for (const theme of ['dark', 'light']) {
+    for (const path of ['/index.html', '/about.html', '/projects.html', '/contact.html', '/404.html']) {
+      test(`${path} – at least 4.5:1 in the ${theme} theme, also on hover`, async ({ page }) => {
+        await page.addInitScript(t => localStorage.setItem('ts_theme', t), theme);
+        await page.goto(path);
+        const button = page.locator('main .btn-primary').first();
+        expect(await button.evaluate(lowestContrast)).toBeGreaterThanOrEqual(4.5);
+
+        await button.hover();
+        await button.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+        expect(await button.evaluate(lowestContrast)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+});

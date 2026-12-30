@@ -165,6 +165,7 @@ Each decision below carries agent-actionable rules. Before making changes, ident
 **Agent rules:**
 - ❌ Never change `--accent`, `--primary`, or their `-dark`/`-darker` variants in `:root` without also verifying the corresponding overrides in `html[data-theme="light"]` meet WCAG AA (≥4.5:1 for text, ≥3:1 for UI components).
 - ✅ Use a contrast checker (e.g., [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)) before committing new colour values.
+- ✅ Text on a `--primary` surface uses `--on-primary` (dark in the dark theme, white in the light one). `tests/e2e/theme.spec.js` measures the primary button on every page in both themes.
 - ✅ Update the WCAG comment in `css/style.css` near the light-mode overrides if you change the values.
 
 ### AD-10: Inline SVG icons; external SVG logo
@@ -238,6 +239,7 @@ border-radius: 12px;
 | `--accent` | `#ffc250` | Highlights, dots, section labels |
 | `--accent-light` | `#ffd580` | Lighter accent variant |
 | `--dark` | `#1a1710` | Page background (dark mode) |
+| `--on-primary` | `#100e08` | Text on `--primary` surfaces (primary button); `#ffffff` in light mode |
 | `--darker` | `#100e08` | Navbar, alternate sections |
 | `--light` | `#f8f9fa` | Page background (light mode) |
 | `--card-bg` | `#1e1b10` | Card backgrounds |
@@ -594,7 +596,7 @@ The web server (`python3 -m http.server`) is started automatically by Playwright
 | `unit/i18n.spec.js` | `window.i18n.t()`, `setLanguage()`, all `data-i18n*` attribute types, `localStorage` persistence and invalid-value fallback |
 | `unit/main.spec.js` | Theme toggle, `ts_theme` persistence, active nav link per page, hamburger menu open/close, contact form `e.preventDefault()` |
 | `e2e/navigation.spec.js` | All 6 pages load without JS errors; nav and footer links; every page has `<nav>`, `<main>`, `<footer>`, theme/lang buttons |
-| `e2e/theme.spec.js` | `data-theme` set before DOMContentLoaded; toggle flips theme; persists across navigation and reload |
+| `e2e/theme.spec.js` | `data-theme` set before DOMContentLoaded; toggle flips theme; persists across navigation and reload; contrast of the primary button in both themes |
 | `e2e/language.spec.js` | DE/EN buttons update text, `<html lang>`, `active` class; choice persists across navigation and reload |
 | `e2e/projects.spec.js` | Cards rendered from JS data; first card auto-opens; accordion click/keyboard; DE/EN labels |
 | `e2e/contact.spec.js` | All form fields present; form hides on submit (proves `e.preventDefault()` ran); no external POST |
