@@ -219,3 +219,25 @@ test.describe('Legal pages – laws in force', () => {
     await expect(main.locator('a[href="https://www.datenschutz.sachsen.de"]')).toBeVisible();
   });
 });
+
+test.describe('Legal pages – contact by phone', () => {
+  test('impressum shows email and phone, and the link dials the number shown', async ({ page }) => {
+    await page.goto('/impressum.html');
+    const main = page.locator('main');
+    await expect(main.locator('a[href^="mailto:"]')).toBeVisible();
+    const phone = main.locator('a[href^="tel:"]');
+    await expect(phone).toBeVisible();
+    const shown = (await phone.innerText()).replace(/\s/g, '');
+    expect(shown).toMatch(/^0\d{9,12}$/);
+    expect(await phone.getAttribute('href')).toBe(`tel:+49${shown.slice(1)}`);
+  });
+
+  test('datenschutz covers phone calls and names the phone provider', async ({ page }) => {
+    await page.goto('/datenschutz.html');
+    const main = page.locator('main');
+    await expect(main.getByRole('heading', { name: '4. Kontaktformular und Telefon' })).toBeVisible();
+    await expect(main).toContainText('Wenn Sie uns anrufen, verarbeiten wir Ihre Telefonnummer');
+    await expect(main).toContainText('sipgate GmbH');
+    await expect(main.locator('a[href="https://www.sipgate.de/datenschutz"]')).toBeVisible();
+  });
+});
