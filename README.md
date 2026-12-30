@@ -77,6 +77,7 @@ thoooschuuu.github.io/
 │       ├── navigation.spec.js # All pages load; nav/footer links work
 │       ├── theme.spec.js      # Theme toggle and persistence
 │       ├── language.spec.js   # DE/EN switcher and persistence
+│       ├── about.spec.js      # Grouped skills, JSON-LD skills
 │       ├── projects.spec.js   # Project card rendering and accordion interaction
 │       ├── contact.spec.js    # Contact form fields and mailto handler
 │       ├── accessibility.spec.js # Skip link and main landmark
@@ -293,6 +294,7 @@ npx playwright test e2e/projects.spec.js
 | `e2e/navigation.spec.js` | All 6 pages load without JS errors; nav and footer links; required structural elements; canonical URL, OG tags, and SEO title per page |
 | `e2e/theme.spec.js` | Theme toggle flips `data-theme`, persists across navigation and reload; contrast of all text and of the primary button in both themes |
 | `e2e/language.spec.js` | DE/EN switcher updates text, `<html lang>`, `active` class, `localStorage` |
+| `e2e/about.spec.js` | Skills grouped under translated headings; JSON-LD skills match on start and about page |
 | `e2e/projects.spec.js` | Project cards render from JS data; accordion expand/collapse (click + keyboard); DE/EN labels |
 | `e2e/contact.spec.js` | Form fields present; required fields; recipient, subject and body of the mailto: URL; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to the main content |

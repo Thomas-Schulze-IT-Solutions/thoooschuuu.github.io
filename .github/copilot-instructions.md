@@ -54,6 +54,7 @@ thoooschuuu.github.io/
 │       ├── navigation.spec.js # Page-load smoke tests + nav/footer links
 │       ├── theme.spec.js      # Theme toggle and persistence
 │       ├── language.spec.js   # DE/EN switcher and persistence
+│       ├── about.spec.js      # Grouped skills, JSON-LD skills
 │       ├── projects.spec.js   # Project card rendering and accordion
 │       ├── contact.spec.js    # Contact form fields and mailto handler
 │       ├── accessibility.spec.js # Skip link and main landmark
@@ -602,6 +603,7 @@ The web server (`python3 -m http.server`) is started automatically by Playwright
 | `e2e/navigation.spec.js` | All 6 pages load without JS errors; nav and footer links; every page has `<nav>`, `<main>`, `<footer>`, theme/lang buttons |
 | `e2e/theme.spec.js` | `data-theme` set before DOMContentLoaded; toggle flips theme; persists across navigation and reload; contrast of all text and of the primary button in both themes |
 | `e2e/language.spec.js` | DE/EN buttons update text, `<html lang>`, `active` class; choice persists across navigation and reload |
+| `e2e/about.spec.js` | Skills grouped under translated headings; no skill twice; `knowsAbout` in the JSON-LD matches on start and about page |
 | `e2e/projects.spec.js` | Cards rendered from JS data; first card auto-opens; accordion click/keyboard; DE/EN labels |
 | `e2e/contact.spec.js` | All form fields present; required fields are enforced; recipient, subject and body of the mailto: URL in both languages; way back to the filled form |
 | `e2e/accessibility.spec.js` | Skip link is the first focusable element and moves focus to `<main id="main-content">` on every page |
@@ -659,6 +661,7 @@ To change the delivery email: update the `mailto:` address in the `mailtoUrl` st
 | Change the contact delivery email | `js/main.js` – update the `mailto:` address in `mailtoUrl` |
 | Switch to a backend form service | Update `js/main.js` (replace mailto block with `fetch()`) and `action` on `<form>` in `contact.html` + `tests/e2e/contact.spec.js` + `datenschutz.html` |
 | Update hero headline or chips | `index.html` + translation keys in `js/i18n.js` |
+| Add or change a skill | `about.html` (chip in its group; translation key only if the text differs per language) + `knowsAbout` in `index.html` and `about.html` for main skills |
 | Add or update a translation string | `js/i18n.js` – both `en` and `de` objects |
 | Change the theme colour palette | `css/style.css` – `:root` tokens and `html[data-theme="light"]` overrides |
 | Replace or update the logo | `img/logo.svg` and/or `img/logo-icon.svg` |

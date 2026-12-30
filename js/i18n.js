@@ -49,11 +49,19 @@
       'about.bio1':          'I\'m Thomas – a freelance software engineer and architect based in Germany. My passion is building extensible solutions that stand out through their architecture and user experience, whether that means well-documented microservice REST APIs or event-driven serverless architectures in the cloud.',
       'about.bio2':          'Delivering the greatest possible value to users is always my top priority. I achieve this through short feedback loops and established DevOps practices. Continuous knowledge exchange, improving processes within and outside agile teams, Clean Code, and architecture topics are a central part of how I work every day.',
       'about.bio3':          'Technically I\'m at home in the Microsoft .NET ecosystem – C#, ASP.NET Core APIs, Hosted Services, Azure Functions, and AWS Lambdas. Frontend projects with Angular, React, and Blazor WASM have also sparked my enthusiasm for building mobile-first web experiences.',
+      'about.bio4':          'AI agents such as GitHub Copilot and Claude Code are part of my everyday work. In a project of my own, an analysis tool for Azure DevOps pipelines, they carry out tasks according to fixed rules, backed by automated tests and reviews. I take personal responsibility for architecture, quality, and outcome. The project also includes an MCP server that lets AI assistants ask why a pipeline is slow.',
       'about.stat1.label':   'Years Experience',
       'about.stat2.label':   'Projects Delivered',
       'about.stat3.label':   'Client Satisfaction',
       'about.skills.title':  'Technical Skills',
       'about.skills.desc':   'Technologies and tools I work with:',
+      'about.skills.group.backend': 'Backend & Architecture',
+      'about.skills.group.frontend': 'Frontend & Desktop',
+      'about.skills.group.devops': 'Cloud & DevOps',
+      'about.skills.group.ai': 'AI-Assisted Development',
+      'about.skills.group.collaboration': 'Collaboration',
+      'about.skill.pipelines': 'YAML & Classic Pipelines',
+      'about.skill.mcp':       'MCP Servers',
       'about.offer.title':   'What I Offer',
       'about.offer.desc':    'As a freelancer I offer end-to-end software development services:',
       'about.offer.list':    '<li>Custom web application development (frontend &amp; backend)</li><li>REST API &amp; microservice architecture design and implementation</li><li>Legacy system modernisation and refactoring</li><li>Code reviews and technical consulting</li><li>Cloud deployment and DevOps (Azure, AWS)</li><li>Team augmentation for ongoing projects</li><li>Agile process coaching and Scrum facilitation</li>',
@@ -81,6 +89,7 @@
       'projects.filter.group.cicd':          'CI/CD',
       'projects.filter.group.alm':           'ALM / Tracking',
       'projects.filter.group.visualstudio':  'Visual Studio',
+      'projects.filter.group.ai':            'AI Development',
       'projects.filter.more':                'more',
       'projects.filter.less':                'Show less',
       'projects.filter.domain.toolbar.label': 'Filter by domain',
@@ -174,11 +183,19 @@
       'about.bio1':          'Ich bin Thomas – Freelance Software Engineer und Architekt aus Deutschland. Meine Leidenschaft gilt der Entwicklung von leicht erweiterbaren Lösungen, die durch ihre Architektur und User Experience überzeugen – sei es durch klar definierte und dokumentierte Microservice-REST-APIs oder event-getriebene serverlose Lösungen in der Cloud.',
       'about.bio2':          'Der größtmögliche Mehrwert für die Benutzer steht für mich immer an erster Stelle. Diesen Mehrwert liefere ich kontinuierlich durch kurze Feedbackschleifen und etablierte DevOps-Praktiken. Kontinuierlicher Wissensaustausch, die Verbesserung von Prozessen in und außerhalb agiler Teams sowie Clean Code und Architekturthemen sind feste Bestandteile meines täglichen Arbeitens.',
       'about.bio3':          'Technisch bin ich zuhause in der Microsoft .NET-Welt – C#, ASP.NET Core APIs, Hosted Services, Azure Functions und AWS Lambdas. Projekte mit Angular, React und Blazor WASM haben mich zudem für die Entwicklung moderner, Mobile-First-Webanwendungen begeistert.',
+      'about.bio4':          'KI-Agenten wie GitHub Copilot und Claude Code gehören zu meinem Arbeitsalltag. In einem eigenen Projekt, einem Analysewerkzeug für Azure-DevOps-Pipelines, setzen sie Aufgaben nach festen Regeln um, abgesichert durch automatische Tests und Reviews. Für Architektur, Qualität und Ergebnis stehe ich selbst ein. Zum Projekt gehört auch ein MCP-Server, über den KI-Assistenten nachfragen können, warum eine Pipeline langsam ist.',
       'about.stat1.label':   'Jahre Erfahrung',
       'about.stat2.label':   'Projekte abgeliefert',
       'about.stat3.label':   'Kundenzufriedenheit',
       'about.skills.title':  'Technische Fähigkeiten',
       'about.skills.desc':   'Technologien und Werkzeuge, mit denen ich arbeite:',
+      'about.skills.group.backend': 'Backend und Architektur',
+      'about.skills.group.frontend': 'Frontend und Desktop',
+      'about.skills.group.devops': 'Cloud und DevOps',
+      'about.skills.group.ai': 'KI-gestützte Entwicklung',
+      'about.skills.group.collaboration': 'Zusammenarbeit',
+      'about.skill.pipelines': 'YAML- und Classic-Pipelines',
+      'about.skill.mcp':       'MCP-Server',
       'about.offer.title':   'Mein Angebot',
       'about.offer.desc':    'Als Freelancer biete ich End-to-End Softwareentwicklungsdienstleistungen an:',
       'about.offer.list':    '<li>Entwicklung individueller Webanwendungen (Frontend &amp; Backend)</li><li>REST API &amp; Microservice-Architektur Design und Implementierung</li><li>Modernisierung und Refactoring von Legacy-Systemen</li><li>Code Reviews und technisches Consulting</li><li>Cloud-Deployment und DevOps (Azure, AWS)</li><li>Team-Augmentation für laufende Projekte</li><li>Agile Prozessberatung und Scrum-Facilitation</li>',
@@ -206,6 +223,7 @@
       'projects.filter.group.cicd':          'CI/CD',
       'projects.filter.group.alm':           'ALM / Tracking',
       'projects.filter.group.visualstudio':  'Visual Studio',
+      'projects.filter.group.ai':            'KI-Entwicklung',
       'projects.filter.more':                'mehr',
       'projects.filter.less':                'Weniger',
       'projects.filter.domain.toolbar.label': 'Nach Bereich filtern',
@@ -426,6 +444,17 @@
         startDate: '2025-08-01',
         technologies: ['.NET Framework', '.NET 8', '.NET 10', 'NHibernate', 'PowerShell', 'Azure DevOps', 'Jenkins', 'Visual Studio', 'Visual Studio Code'],
         domains: ['Backend', 'Architecture']
+      },
+      {
+        id: '9dd118c8-ce53-4dcc-b6b1-67ebcee2da62',
+        title: 'Self-Initiated Project – Pipeline Analysis for Azure DevOps',
+        description: '<p>A tool that shows why CI/CD pipelines in Azure DevOps are slow or unstable and suggests specific changes. It analyses YAML and Classic pipelines and can be run inside a company\'s own network.</p>',
+        role: '<ul><li>Architecture and development of the data collector, analysis services, REST API, and web interface</li><li>Integration with the Azure DevOps REST APIs</li><li>Development of an MCP server that AI assistants use to query the findings</li><li>Development with AI agents: fixed rules, specialised agents, automated tests and reviews</li></ul>',
+        customerDomain: 'Developer Tools',
+        customerName: 'Own project',
+        startDate: '2026-04-01',
+        technologies: ['.NET', 'ASP.NET Core', 'C#', 'React', 'TypeScript', 'PostgreSQL', 'Docker', 'Azure DevOps', 'MCP', 'Claude Code'],
+        domains: ['Backend', 'Frontend', 'Architecture']
       }
     ],
 
@@ -584,6 +613,17 @@
         startDate: '2025-08-01',
         technologies: ['.NET Framework', '.NET 8', '.NET 10', 'NHibernate', 'PowerShell', 'Azure DevOps', 'Jenkins', 'Visual Studio', 'Visual Studio Code'],
         domains: ['Backend', 'Architecture']
+      },
+      {
+        id: '9dd118c8-ce53-4dcc-b6b1-67ebcee2da62',
+        title: 'Eigenentwicklung – Pipeline-Analyse für Azure DevOps',
+        description: '<p>Werkzeug, das zeigt, warum CI/CD-Pipelines in Azure DevOps langsam oder instabil sind, und konkrete Änderungen vorschlägt. Es wertet YAML- und Classic-Pipelines aus und lässt sich im eigenen Netz eines Unternehmens betreiben.</p>',
+        role: '<ul><li>Architektur und Entwicklung von Datensammler, Analysediensten, REST-API und Weboberfläche</li><li>Anbindung an die REST-Schnittstellen von Azure DevOps</li><li>Entwicklung eines MCP-Servers, über den KI-Assistenten die Befunde abfragen</li><li>Entwicklung mit KI-Agenten: feste Regeln, spezialisierte Agenten, automatische Tests und Reviews</li></ul>',
+        customerDomain: 'Entwicklerwerkzeuge',
+        customerName: 'Eigenes Projekt',
+        startDate: '2026-04-01',
+        technologies: ['.NET', 'ASP.NET Core', 'C#', 'React', 'TypeScript', 'PostgreSQL', 'Docker', 'Azure DevOps', 'MCP', 'Claude Code'],
+        domains: ['Backend', 'Frontend', 'Architecture']
       }
     ]
   };
@@ -596,14 +636,15 @@
     { key: 'dotnet',         members: ['.NET Framework', '.NET', '.NET 6', '.NET 8', '.NET 10'] },
     { key: 'aspnet',         members: ['ASP.NET', 'ASP.NET Core'] },
     { key: 'azure',          members: ['Azure', 'Azure DevOps', 'API Management'] },
-    { key: 'sql',            members: ['SQL Server', 'MS SQL Server'] },
+    { key: 'sql',            members: ['SQL Server', 'MS SQL Server', 'PostgreSQL'] },
     { key: 'frontend',       members: ['Angular', 'React', 'TypeScript', 'JavaScript'] },
     { key: 'apistandards',   members: ['REST', 'OpenAPI 3', 'Swagger', 'Spectral', 'YAML'] },
-    { key: 'cloudinfra',     members: ['AWS', 'Terraform'] },
+    { key: 'cloudinfra',     members: ['AWS', 'Terraform', 'Docker'] },
     { key: 'versioncontrol', members: ['git', 'TFS', 'Bitbucket'] },
     { key: 'cicd',           members: ['Jenkins', 'Octopus', 'TeamCity'] },
     { key: 'alm',            members: ['Jira', 'Target Process', 'ServiceNow'] },
-    { key: 'visualstudio',   members: ['Visual Studio', 'Visual Studio Code'] }
+    { key: 'visualstudio',   members: ['Visual Studio', 'Visual Studio Code'] },
+    { key: 'ai',             members: ['GitHub Copilot', 'Claude Code', 'MCP'] }
   ];
 
   // Pipe (|) is the data-domains separator — domain values must not contain it
@@ -627,7 +668,9 @@
     'Energy Sector':                                       '⚡',
     'Energy Sector (Platform Team)':                       '⚡',
     'Energiewirtschaft':                                   '⚡',
-    'Energiewirtschaft (Platform Team)':                   '⚡'
+    'Energiewirtschaft (Platform Team)':                   '⚡',
+    'Developer Tools':                                     '🛠️',
+    'Entwicklerwerkzeuge':                                 '🛠️'
   };
 
   function getIcon(domain) {
