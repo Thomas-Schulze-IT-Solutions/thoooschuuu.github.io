@@ -1086,7 +1086,7 @@ html[data-theme="light"] {
   --card-bg: #ffffff;
   --white: #1e1b10;
   --text: #3a3530;
-  --text-muted: #7a7060;
+  --text-muted: #625a4c; /* at least 4.5:1 on every light surface, including chips and tags */
   --border: rgba(180, 140, 50, 0.22);
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
   --navbar-bg: rgba(240, 236, 220, 0.95);
@@ -1106,6 +1106,16 @@ html[data-theme="light"] {
   --primary-darker: #503400;
   /* White text on the dark amber gradient: 5.8:1 at its light end, 8.4:1 at its dark end */
   --on-primary: #ffffff;
+}
+
+/* Hero badge: --accent on the amber-tinted badge only reaches about 4.4:1 */
+html[data-theme="light"] .hero-badge {
+  color: var(--primary-dark);
+}
+
+/* Labels in the project cards: at the default 0.8 the amber only reaches 3.8:1 on white */
+html[data-theme="light"] .project-section-label {
+  opacity: 1;
 }
 
 /* Hero logo: logo.svg uses hardcoded near-white (#e0e0e0) and bright amber (#ffc250)

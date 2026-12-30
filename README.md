@@ -291,7 +291,7 @@ npx playwright test e2e/projects.spec.js
 | `unit/i18n.spec.js` | `window.i18n` API: `t()`, `setLanguage()`, all three `data-i18n*` attributes, `localStorage` persistence |
 | `unit/main.spec.js` | Theme toggle, active nav link per page, hamburger menu, contact form `e.preventDefault()` |
 | `e2e/navigation.spec.js` | All 6 pages load without JS errors; nav and footer links; required structural elements; canonical URL, OG tags, and SEO title per page |
-| `e2e/theme.spec.js` | Theme toggle flips `data-theme`, persists across navigation and reload; contrast of the primary button in both themes |
+| `e2e/theme.spec.js` | Theme toggle flips `data-theme`, persists across navigation and reload; contrast of all text and of the primary button in both themes |
 | `e2e/language.spec.js` | DE/EN switcher updates text, `<html lang>`, `active` class, `localStorage` |
 | `e2e/projects.spec.js` | Project cards render from JS data; accordion expand/collapse (click + keyboard); DE/EN labels |
 | `e2e/contact.spec.js` | Form fields present; required fields; recipient, subject and body of the mailto: URL; way back to the filled form |
@@ -347,7 +347,7 @@ All colours, spacing, and timing values are defined as CSS custom properties on 
 | `--card-bg` | `#1e1b10` | Card backgrounds |
 | `--white` | `#ffffff` | Headings, important text |
 | `--text` | `#e0e0e0` | Body text |
-| `--text-muted` | `#9e9e9e` | Secondary / helper text |
+| `--text-muted` | `#9e9e9e` | Secondary / helper text; `#625a4c` in light mode |
 | `--border` | `rgba(255,194,80,0.12)` | Subtle borders |
 | `--font` | `'Arimo', 'Segoe UI', system-ui, …` | Font stack (Arimo loaded from `fonts/`) |
 | `--radius` | `12px` | Border radius for cards and buttons |
